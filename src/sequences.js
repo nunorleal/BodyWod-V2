@@ -1,3 +1,4 @@
+import {validateWorkoutFeedback} from './workout-log.js';
 import {byId,exercises} from './exercises.js';
 import {executionCadence} from './training.js';
 export const sequenceRestExercise={id:'sequence-rest',name:'Descanso',category:'Descanso',primary:[],secondary:[],execution:'time',recommendedSeconds:60,recommendedReps:1,recommendedRest:0,instructions:['Recupera a respiração e prepara-te para o próximo exercício.']};
@@ -61,7 +62,7 @@ export function validateSequences(data){
  if(data.verifiedCadences&&(typeof data.verifiedCadences!=='object'||Array.isArray(data.verifiedCadences)||Object.entries(data.verifiedCadences).some(([id,value])=>!byId[id]||!Number.isFinite(value)||value<.25||value>60)))throw Error('Confirmações de velocidade inválidas.');
  validateSequence(data.draft,{allowEmpty:true});data.plans.forEach(p=>validateSequence(p));
  for(const [id,value]of Object.entries(data.cadences))if(!byId[id]||!Number.isFinite(value)||value<.25||value>60)throw Error('Ritmo FitTempo inválido.');
- for(const h of data.history){if(!h||typeof h.id!=='string'||typeof h.date!=='string'||!Number.isFinite(h.duration)||h.duration<0)throw Error('Histórico de sequências inválido.');validateSequence(h.plan)}
+ for(const h of data.history){if(!h||typeof h.id!=='string'||typeof h.date!=='string'||!Number.isFinite(h.duration)||h.duration<0)throw Error('Histórico de sequências inválido.');validateSequence(h.plan);validateWorkoutFeedback(h)}
  if(data.session)SequenceRunner.restore(data.session);
  return data;
 }
