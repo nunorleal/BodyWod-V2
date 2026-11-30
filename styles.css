@@ -111,3 +111,17 @@
 .sequence-progress-track{position:relative;margin:10px 0}
 #sequence-progress-markers{position:absolute;inset:0;pointer-events:none}
 .sequence-progress-marker{position:absolute;top:4px;bottom:4px;width:1px;background:#e8f4ff;opacity:.8;box-shadow:0 0 1px #0a1729}
+
+/* Cloud status shares the author line so the phone header stays compact. */
+.brand-meta{display:flex;align-items:center;gap:5px;margin-top:2px}
+.logo .brand-meta .brand-author{margin-top:0}
+.cloud-indicator{display:inline-grid;place-items:center;width:30px;height:26px;padding:3px;border:0;border-radius:7px;background:transparent;color:var(--muted);vertical-align:middle}
+.cloud-indicator .icon{width:21px;height:21px;stroke-width:1.65}
+.logo .cloud-indicator .icon{color:inherit}
+.cloud-indicator:hover{background:var(--raised)}
+.cloud-indicator.is-synced,.cloud-indicator.is-syncing{color:var(--mint)}
+.cloud-indicator.is-pending{color:var(--orange)}
+.cloud-indicator.is-error{color:var(--red)}
+.cloud-indicator.is-syncing .cloud-activity{transform-origin:12px 14px;animation:cloud-sync-spin 1.4s linear infinite}
+@keyframes cloud-sync-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.cloud-indicator.is-syncing .cloud-activity{animation:none}}

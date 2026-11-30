@@ -93,15 +93,16 @@ test('compare-and-swap retry preserves remote changes and edits made while uploa
 test('offline failure keeps local data pending and a restored session refreshes its tokens',async()=>{
  const api=service(),store=localStore(),device=deviceStorage(),sync=await client(store,api,device);
  try{
+  assert.equal(sync.status.phase,'synced');
   api.offline=true;
   await store.update(state=>state.favorites.push('offline'));
-  assert.equal(await sync.sync(),false);assert.ok(store.state.favorites.includes('offline'));
+  assert.equal(await sync.sync(),false);assert.equal(sync.status.phase,'error');assert.ok(store.state.favorites.includes('offline'));
   api.offline=false;
   const metadata=await device.read();metadata.session.expires_at=1;await device.write(metadata);
   const restored=createCloudSync({store,device,fetchImpl:(...args)=>api.fetch(...args)});
-  await restored.initialize();assert.equal(await restored.sync(),true);
+  await restored.initialize();assert.equal(await restored.sync(),true);assert.equal(restored.status.phase,'synced');
   assert.ok(api.row.data.favorites.offline);assert.ok((await device.read()).session.expires_at>1);
-  await restored.logout();assert.equal(restored.status.connected,false);assert.ok(store.state.favorites.includes('offline'));
+  await restored.logout();assert.equal(restored.status.connected,false);assert.equal(restored.status.phase,'disconnected');assert.ok(store.state.favorites.includes('offline'));
   restored.stop();
  }finally{sync.stop()}
 });

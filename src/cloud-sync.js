@@ -15,10 +15,10 @@ export function validateSupabaseConnection(url,key){
 }
 
 export function createCloudSync({store,device,onChange=()=>{},onApplied=()=>{},fetchImpl=globalThis.fetch}){
- let connection={url:'https://tcbfryvvithxghwmydof.supabase.co',key:'sb_publishable_kGI0vL9mc73fjrp_1llk8g_Ca-vM_Wv'},session=null,base=null,owner=null,lastSync=null,active=null,timer=null,message='Configura a ligação ao projeto Rotas NL.',deviceSaved=true;
+ let connection={url:'https://tcbfryvvithxghwmydof.supabase.co',key:'sb_publishable_kGI0vL9mc73fjrp_1llk8g_Ca-vM_Wv'},session=null,base=null,owner=null,lastSync=null,active=null,timer=null,message='Configura a ligação ao projeto Rotas NL.',deviceSaved=true,phase='disconnected';
  const empty=cloudSnapshot(emptyState());
  const configuration=()=>({connection,session,base,owner,lastSync});
- function notify(text){message=text;onChange()}
+ function notify(text,nextPhase){message=text;if(nextPhase)phase=nextPhase;onChange()}
  async function persistDevice(){
   try{deviceSaved=await device.write(configuration())!==false}catch{deviceSaved=false}
  }
@@ -55,13 +55,13 @@ export function createCloudSync({store,device,onChange=()=>{},onApplied=()=>{},f
  }
  async function performSync(){
   if(!session)return false;
-  notify('A sincronizar os treinos…');
+  notify('A sincronizar os treinos…','syncing');
   const latest=await device.read().catch(()=>null);
   if(latest&&(latest.connection?.url!==connection.url||latest.owner!==owner)){
-   session=null;notify('A conta foi alterada noutra janela. Volta a entrar para sincronizar.');return false;
+   session=null;notify('A conta foi alterada noutra janela. Volta a entrar para sincronizar.','disconnected');return false;
   }
   if(latest?.connection?.url===connection.url&&latest.owner===owner){
-   if(!latest.session){session=null;notify('Sessão terminada neste dispositivo.');return false}
+   if(!latest.session){session=null;notify('Sessão terminada neste dispositivo.','disconnected');return false}
    session=latest.session;
    // Each tab has its own local edits, so its last shared snapshot stays local.
   }
@@ -84,10 +84,10 @@ export function createCloudSync({store,device,onChange=()=>{},onApplied=()=>{},f
    if(changed){await store.update(state=>Object.assign(state,applyCloudSnapshot(state,applied)));onApplied()}
    base=merged;lastSync=new Date().toISOString();
    if(store.status?.persistent===false){
-    notify('Treinos sincronizados. Existem dados por guardar neste dispositivo.');
+    notify('Treinos sincronizados. Existem dados por guardar neste dispositivo.','synced');
    }else{
     await persistDevice();
-    notify(deviceSaved?'Treinos sincronizados.':'Treinos sincronizados. Volta a entrar na conta após fechares esta página.');
+    notify(deviceSaved?'Treinos sincronizados.':'Treinos sincronizados. Volta a entrar na conta após fechares esta página.','synced');
    }
    if(JSON.stringify(applied)!==JSON.stringify(merged))schedule();
    return true;
@@ -102,17 +102,18 @@ export function createCloudSync({store,device,onChange=()=>{},onApplied=()=>{},f
    try{
     if(globalThis.navigator?.locks)return await navigator.locks.request('bodywod-cloud-sync',performSync);
     return await performSync();
-   }catch(error){notify(error.message);return false}
+   }catch(error){notify(error.message,'error');return false}
    finally{active=null;onChange()}
   })();
   return active;
  }
  function schedule(){
   if(!session||JSON.stringify(cloudSnapshot(store.state))===JSON.stringify(base))return;
+  if(phase!=='error')notify('Alterações por sincronizar.','pending');
   clearTimeout(timer);timer=setTimeout(()=>{void sync()},1800);
  }
  return {
-  get status(){return {configured:!!connection,connected:!!session,busy:!!active,email:session?.user.email||'',message,lastSync,deviceSaved}},
+  get status(){return {configured:!!connection,connected:!!session,busy:!!active,phase,email:session?.user.email||'',message,lastSync,deviceSaved}},
   get connection(){return connection?{...connection}:null},
   async initialize(){
    try{
@@ -122,21 +123,21 @@ export function createCloudSync({store,device,onChange=()=>{},onApplied=()=>{},f
      if(saved.base)validateCloudSnapshot(saved.base);
      session=saved.session||null;base=saved.base||null;owner=saved.owner||null;lastSync=saved.lastSync||null;
     }
-   }catch{notify('Configura novamente a ligação ao Supabase.');return}
-   notify(session?'Sincronização pendente.':connection?'Entra na tua conta para sincronizar.':message);
+   }catch{notify('Configura novamente a ligação ao Supabase.','error');return}
+   notify(session?'Sincronização pendente.':connection?'Entra na tua conta para sincronizar.':message,session?'pending':'disconnected');
    if(session)void sync();
   },
   async configure(url,key){
    if(active)throw Error('Aguarda que a sincronização termine.');
    const next=validateSupabaseConnection(url,key);
    if(connection?.url!==next.url||connection?.key!==next.key){session=null;base=null;owner=null;lastSync=null}
-   connection=next;await persistDevice();notify('Projeto configurado. Entra na tua conta Rotas NL.');
+   connection=next;await persistDevice();notify('Projeto configurado. Entra na tua conta Rotas NL.','disconnected');
   },
   async login(email,password){
    if(active)throw Error('Aguarda que a sincronização termine.');
    if(!connection)throw Error('Configura primeiro o projeto Rotas NL.');
    const result=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email:String(email).trim(),password:String(password)}});
-   await adoptSession(result);notify('Conta ligada.');return sync();
+   await adoptSession(result);notify('Conta ligada.','pending');return sync();
   },
   async sendCode(email){
    if(!connection)throw Error('Configura primeiro o projeto Rotas NL.');
@@ -146,12 +147,12 @@ export function createCloudSync({store,device,onChange=()=>{},onApplied=()=>{},f
   async verifyCode(email,code){
    if(!connection)throw Error('Configura primeiro o projeto Rotas NL.');
    const result=await request('/auth/v1/verify',{method:'POST',body:{email:String(email).trim(),token:String(code).trim(),type:'email'}});
-   await adoptSession(result);notify('Conta ligada.');return sync();
+   await adoptSession(result);notify('Conta ligada.','pending');return sync();
   },
   async logout(){
    clearTimeout(timer);if(active)await active;
    if(session)try{await request('/auth/v1/logout?scope=local',{method:'POST',authenticated:true,retry:false})}catch{}
-   session=null;await persistDevice();notify('Sessão terminada neste dispositivo.');
+   session=null;await persistDevice();notify('Sessão terminada neste dispositivo.','disconnected');
   },
   changed:schedule,sync,
   stop(){clearTimeout(timer)}
