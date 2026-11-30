@@ -163,7 +163,7 @@ export function movementFor(exercise){
 const point=p=>p.join(',');
 function drawPose(p){
  const limb=(points,width,color,opacity=1)=>`<polyline points="${points.map(point).join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacity}"/>`;
- const neutral='#8babb9',outline='#1d303c',highlight='#62e5b6';
+ const neutral='var(--figure-body,#8babb9)',outline='var(--figure-outline,#1d303c)',highlight='var(--action,#ff943d)';
  const arm=(elbow,hand,opacity)=>limb([p.shoulder,elbow,hand],17,outline,opacity)+limb([p.shoulder,elbow,hand],12,neutral,opacity)+limb([[hand[0]-5,hand[1]+1],[hand[0]+10,hand[1]+1]],6,neutral,opacity);
  const leg=(knee,ankle,toe,opacity)=>limb([p.hip,knee,ankle],21,outline,opacity)+limb([p.hip,knee,ankle],15,neutral,opacity)+limb([ankle,toe||[ankle[0]+14,ankle[1]+2]],8,neutral,opacity);
  const neck=[p.head[0]+(p.shoulder[0]-p.head[0])*.75,p.head[1]+(p.shoulder[1]-p.head[1])*.75];
@@ -177,7 +177,7 @@ function drawPose(p){
 export function movementSvg(exercise,{phase=0,compact=false}={}){
  const entry=movementFor(exercise);if(!entry)return '';
  const n=Math.min(Math.max(0,phase),entry.poses.length-1),key=entry.poses[n],p=movementPoses[key];
- return `<svg xmlns="http://www.w3.org/2000/svg" class="movement-illustration${compact?' compact':''}" viewBox="0 0 320 210" role="img" aria-label="${safePoseText(`${exercise.name}. ${entry.variant?'Posição de referência do movimento base. ':''}${entry.labels[n]}. Ilustração esquemática.`.replace('Posição de referência do movimento base. ','Posição de referência do movimento base. '))}" data-pose="${key}" data-reference="${entry.variant?'base':'exercise'}">${drawPose(p)}${p.turn?'<path d="M110 119Q142 144 188 118m-13 0 13 0-6 11" fill="none" stroke="#62e5b6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" class="movement-illustration${compact?' compact':''}" viewBox="0 0 320 210" role="img" aria-label="${safePoseText(`${exercise.name}. ${entry.variant?'Posição de referência do movimento base. ':''}${entry.labels[n]}. Ilustração esquemática.`.replace('Posição de referência do movimento base. ','Posição de referência do movimento base. '))}" data-pose="${key}" data-reference="${entry.variant?'base':'exercise'}">${drawPose(p)}${p.turn?'<path d="M110 119Q142 144 188 118m-13 0 13 0-6 11" fill="none" stroke="var(--action,#ff943d)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg>`;
 }
 export function exerciseDemonstration(exercise){
  const entry=movementFor(exercise);if(!entry)return '';

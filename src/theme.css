@@ -1,0 +1,67 @@
+/* Rotas NL palette shared by BodyWOD and the embedded FitTempo counter. */
+:root{
+ color-scheme:light dark;
+ --bg:light-dark(#f5f3ef,#101214);
+ --panel:light-dark(#fff,#1d2024);
+ --raised:light-dark(#ede9e4,#24282d);
+ --hover:light-dark(#f2ede8,#282d32);
+ --line:light-dark(#ddd8d3,#343941);
+ --text:light-dark(#212326,#f4f4f5);
+ --secondary:light-dark(#50565e,#c1c5cc);
+ --muted:light-dark(#626870,#9ca3af);
+ --accent:light-dark(#a9470b,#ff943d);
+ --accent-soft:light-dark(#f7e7d9,#392a21);
+ --action:#ff943d;
+ --action-hover:#ffab63;
+ --mint:var(--accent);
+ --orange:var(--accent);
+ --red:light-dark(#a72e39,#ffa2a9);
+ --danger-bg:light-dark(#fff0f1,#43292c);
+ --success:light-dark(#24614b,#9bd5b2);
+ --success-bg:light-dark(#e7f2eb,#20372b);
+ --success-line:light-dark(#8cbba0,#4c8061);
+ --figure-body:light-dark(#747a83,#b0b4bb);
+ --figure-muted:light-dark(#b2b6bc,#535b66);
+ --figure-outline:light-dark(#50565e,#343941);
+ --trophy-ink:light-dark(#866000,#f6d76e);
+ --shadow:0 2px 8px light-dark(#251c1207,#0002);
+ accent-color:var(--accent);
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+
+body,.launcher-shell{background:var(--bg)}
+.shell,.crossfit-view .shell,.counter-view .shell{background:var(--bg);border-color:var(--line);box-shadow:var(--shadow)}
+.primary,.counter-view .primary{background:var(--action);color:#212326}
+.primary:hover:not(:disabled){background:var(--action-hover)}
+.hero,.crossfit-view .hero,.launcher-choice,.fittempo-choice{background:var(--panel);border-color:var(--line);color:var(--text);box-shadow:var(--shadow)}
+.hero:after{border-color:var(--accent-soft)}
+.hero p,.launcher-copy>span,.fittempo-choice .launcher-copy>span{color:var(--secondary)}
+.launcher-copy small,.fittempo-choice .launcher-copy small{color:var(--muted)}
+.launcher-icon,.fittempo-choice .launcher-icon,.tile{background:var(--accent-soft);color:var(--accent);border-color:var(--line)}
+.launcher-arrow,.fittempo-choice .launcher-arrow{color:var(--accent)}
+.launcher-choice:hover,.fittempo-choice:hover{border-color:var(--accent)}
+.navigation,.crossfit-view .navigation{background:color-mix(in srgb,var(--bg) 94%,transparent)}
+dialog,.crossfit-view dialog,.counter-view dialog{background:var(--panel)}
+.notice,.crossfit-view .notice,.counter-view .notice,.callout{background:var(--accent-soft);color:var(--secondary);border-color:var(--accent)}
+.field>label,.field>legend{color:var(--text)}
+.choice.selected,.counter-view .choice.selected,.demo-phases button.selected,.crossfit-view .demo-phases button.selected{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pill,.crossfit-view .pill{background:var(--accent-soft);color:var(--accent);border-color:var(--line)}
+#toast{background:var(--raised);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow)}
+.danger{background:var(--danger-bg);color:var(--red)}
+.muscles span{background:var(--danger-bg);color:var(--red)}
+.muscles.secondary span{background:var(--accent-soft);color:var(--accent)}
+.sequence-item.pace-verified{background:var(--success-bg);border-color:var(--success-line)}
+.sequence-item.pace-verified h3,.sequence-item.pace-verified .sequence-verified,.sequence-item.pace-verified .sequence-item-name,.sequence-item.pace-verified .sequence-row-duration,.sequence-verified-mark{color:var(--success)}
+.sequence-item.pace-verified input:not([type=checkbox]),.sequence-item.pace-verified select,.sequence-item.pace-verified .sequence-item-body{border-color:var(--success-line)}
+.sequence-verified input{accent-color:var(--success)}
+.sequence-total,.sequence-upcoming,.sequence-live-pace,.sequence-total-progress{background:var(--panel);border-color:var(--line)}
+.sequence-total-progress progress::-webkit-progress-value,.sequence-total-progress progress::-moz-progress-bar{background:var(--action)}
+.sequence-progress-marker{background:var(--panel);box-shadow:none}
+.cloud-indicator.is-pending{color:var(--accent)}
+.appearance-settings{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.appearance-settings label{display:block;font-size:13px;font-weight:650;margin-bottom:10px}
+
+.fittempo-celebration{background:var(--panel);color:var(--text)}
+.fittempo-celebration h2,.celebration-eyebrow,.celebration-details{color:var(--trophy-ink)}
+.celebration-message{color:var(--secondary)}

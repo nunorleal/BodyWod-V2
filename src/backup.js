@@ -32,6 +32,7 @@ export function parseBackup(raw){
  if(state.unsavedSummary){validPlan(state.unsavedSummary.plan);if(!state.unsavedSummary.id)throw Error('Resumo inválido.');}
  for(const k of ['favorites','excluded'])if(state[k].some(id=>typeof id!=='string'))throw Error('Favoritos ou exclusões inválidos.');
  for(const [key,value]of Object.entries(emptyState().preferences))if(key in state.preferences&&typeof state.preferences[key]!==typeof value)throw Error('Preferências inválidas.');
+ if(state.preferences.theme!==undefined&&!['light','dark','system'].includes(state.preferences.theme))throw Error('Tema inválido.');
  if(state.exerciseCadences&&(!plain(state.exerciseCadences)||Object.values(state.exerciseCadences).some(v=>!Number.isFinite(v)||v<.5||v>10)))throw Error('Ritmos de exercícios inválidos.');
  if(state.generatorConfig&&(!plain(state.generatorConfig)||!Array.isArray(state.generatorConfig.included)||!Number.isFinite(state.generatorConfig.minutes)||!Number.isFinite(state.generatorConfig.level)))throw Error('Configuração do gerador inválida.');
  if(state.fittempo)validateFitTempo(state.fittempo);

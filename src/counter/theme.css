@@ -1,0 +1,14 @@
+/* The counter follows the theme selected in BodyWOD. */
+body{background:var(--bg)!important;color:var(--text)!important}
+.bg-clip-text{-webkit-text-fill-color:var(--text);background-image:none}
+#startBtn{background:var(--action);color:#212326}
+#startBtn:hover{background:var(--action-hover)}
+#phaseBadge{color:var(--accent)!important;border-color:var(--line)!important;background:var(--accent-soft)}
+.mode-tabs button[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+.manual-actions button{border-color:var(--line)}
+.manual-actions button:not(:disabled):hover{background:var(--hover)}
+input[type=radio]{accent-color:var(--accent)}
+#manualTap{color:var(--text);background:var(--panel);border-color:var(--line)}
+#manualTap::before{background:color-mix(in srgb,var(--action) 25%,transparent)}
+#seriesGoalStroke{stroke:var(--action)}
+.series-goal-track{stroke:var(--line)}

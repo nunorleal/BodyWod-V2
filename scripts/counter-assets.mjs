@@ -5,7 +5,7 @@ export function buildCounter(){
  const leadIn=fs.readFileSync('src/counter/lead-in.js','utf8');
  const celebration=fs.readFileSync('src/celebration.js','utf8').replace(/^export /gm,'')+'\n'+fs.readFileSync('src/counter/celebration.js','utf8');
  const automaticGoal=fs.readFileSync('src/counter/automatic-goal.js','utf8').replace(/^export /gm,'');
- const css=fs.readFileSync('src/counter/local.css','utf8')+'\n'+fs.readFileSync('src/celebration.css','utf8'),icons=fs.readFileSync('src/counter/icons.js','utf8'),bridge=fs.readFileSync('src/counter/bridge.js','utf8'),progress=fs.readFileSync('src/counter/progress.js','utf8').replace(/^export /gm,'');
+ const css=fs.readFileSync('src/counter/local.css','utf8')+'\n'+fs.readFileSync('src/celebration.css','utf8')+'\n'+fs.readFileSync('src/theme.css','utf8')+'\n'+fs.readFileSync('src/counter/theme.css','utf8'),icons=fs.readFileSync('src/counter/icons.js','utf8'),bridge=fs.readFileSync('src/counter/bridge.js','utf8'),progress=fs.readFileSync('src/counter/progress.js','utf8').replace(/^export /gm,'');
  html=html.replace('</head>',`<style>${css}</style><script>${icons}\n${progress}\n${automaticGoal}\n${celebration}\n${leadIn}</script></head>`);
  html=html.replace('</body>',`${fs.readFileSync('src/counter/celebration.html','utf8')}<script>${bridge}\n${fs.readFileSync('src/counter/data.js','utf8')}\ninstallFitTempoCelebration();</script></body>`);
  html=html.replace('<span>Séries</span>','<span>Séries</span><span id="seriesFillLabel" class="series-fill-label" hidden></span>');
@@ -68,10 +68,5 @@ export function buildCounter(){
  html=html.replace("historyModal.classList.add('opacity-0', 'pointer-events-none');","historyModal.hidden=true;historyModal.classList.add('opacity-0', 'pointer-events-none');");
  html=html.replace('<header class=', '<header hidden class=');
  html=html.replace('Tela ativa','Ecrã ativo');
- // Recolour the integrated copy, including all runtime status classes and gradients.
- // Keep destructive/error colours distinct from the app's decorative accents.
- const bluePalette={'34d399':'60a5fa','10b981':'3b82f6','06b6d4':'3b82f6','22d3ee':'93c5fd','2dd4bf':'60a5fa','5eead4':'93c5fd','62e5b6':'60a5fa','a855f7':'3b82f6','c084fc':'93c5fd','f59e0b':'3b82f6','fbbf24':'93c5fd','fb923c':'60a5fa','fdba74':'bfdbfe','064e3b':'102f50','065f46':'163f6b','0a1118':'091322'};
- html=html.replace(/#([0-9a-f]{6})([0-9a-f]{2})?\b/gi,(value,rgb,alpha)=>bluePalette[rgb.toLowerCase()]?'#'+bluePalette[rgb.toLowerCase()]+(alpha||''):value);
- html=html.replace('</head>','<style>#phaseBadge{color:#bfdbfe!important;border-color:#60a5fa66!important}.manual-actions button{border-color:#31587f}.manual-actions button:not(:disabled):hover{background:#143256}input[type=radio]{accent-color:#60a5fa}#manualTap{color:#eff6ff}.mode-tabs button[aria-selected="true"]{color:#93c5fd}</style></head>');
  fs.writeFileSync('src/counter-document.js',`// Generated from the supplied FitTempo app and local integration assets.\nexport const COUNTER_DOCUMENT=${JSON.stringify(html)};\n`);
 }

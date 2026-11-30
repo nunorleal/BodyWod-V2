@@ -12,6 +12,7 @@ window.addEventListener('message',event=>{
  const {action,settings}=event.data;
  if(action==='pause')pauseIntegratedCounter();
  else if(action==='get-settings')sendCounterSettings();
+ else if(action==='theme'){if(['light','dark','system'].includes(settings?.theme))document.documentElement.dataset.theme=settings.theme}
  else if(action==='settings'){
   if(typeof settings?.voice==='boolean')state.isVoiceEnabled=settings.voice;
   if(typeof settings?.beeps==='boolean')state.isSoundEnabled=settings.beeps;

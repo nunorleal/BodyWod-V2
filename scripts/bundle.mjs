@@ -5,8 +5,8 @@ fs.writeFileSync('src/cloud-schema.js','// Generated from supabase/bodywod.sql.\
 const files=['version','counter-document','counter','exercises','workout-log','storage','archive','backup','timer','training','pace','generator','audio','anatomy','movement','sequences','celebration','sequence-drag','sequence-ui','cloud-schema','cloud-merge','cloud-device','cloud-sync','app'];
 let js=files.map(name=>fs.readFileSync(`src/${name}.js`,'utf8').replace(/^import .+;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
 js=js.replaceAll('</script','<\\/script');
-const css=fs.readFileSync('styles.css','utf8')+'\n'+fs.readFileSync('src/celebration.css','utf8');
-let html=fs.readFileSync('src/shell.html','utf8').replace('<link rel="stylesheet" href="styles.css">',`<style>${css}</style>`).replace('<script type="module" src="src/app.js"></script>',`<script>(()=>{\n${js}\n})();</script>`);
+const css=fs.readFileSync('styles.css','utf8')+'\n'+fs.readFileSync('src/celebration.css','utf8')+'\n'+fs.readFileSync('src/theme.css','utf8');
+let html=fs.readFileSync('src/shell.html','utf8').replace('<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="src/theme.css">',`<style>${css}</style>`).replace('<script type="module" src="src/app.js"></script>',`<script>(()=>{\n${js}\n})();</script>`);
 html=html.replace('<!-- workout-celebration -->',fs.readFileSync('src/counter/celebration.html','utf8'));
 // Keep manifest and PNG icon links relative for project-based GitHub Pages URLs.
 fs.writeFileSync('BodyWOD.html',html);
