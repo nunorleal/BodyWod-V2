@@ -39,6 +39,7 @@ window.addEventListener('message',event=>{
  if(event.data?.type!=='bodywod-counter-data')return;
  if(event.data.action==='get')parent.postMessage({type:'bodywod-counter-backup',requestId:event.data.requestId,data:fitTempoSnapshot()},'*');
  if(event.data.action==='restore')restoreFitTempoSnapshot(event.data.data);
+ if(event.data.action==='history'){integratedHistory=structuredClone(event.data.data.history);renderHistoryModal()}
 });
 let counterDataTimer;
 function queueCounterData(){clearTimeout(counterDataTimer);counterDataTimer=setTimeout(publishCounterData,0)}

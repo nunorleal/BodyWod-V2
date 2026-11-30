@@ -1,3 +1,6 @@
+import {createCloudSync} from './cloud-sync.js';
+import {openCloudDevice} from './cloud-device.js';
+import {CLOUD_SCHEMA_SQL} from './cloud-schema.js';
 import {readWorkoutFeedback,retainWorkoutFeedback} from './workout-log.js';
 import {createWorkoutCelebration} from './celebration.js';
 import {createSequenceUI} from './sequence-ui.js';
@@ -19,7 +22,7 @@ const store=await openWorkoutStore(state=>{
  const history=legacyCounterData().history;
  if(history.length)state.fittempo=mergeFitTempo({history},state.fittempo);
 }),audio=new CoachAudio(()=>store.state.preferences,status=>paintAudioStatus(status),()=>{const session=clock;if(!session?.running)return;session.hold();return()=>session.releaseHold()});
-let counterMode='counter';
+let counterMode='counter',cloud=null;
 let page='launcher',plan=store.state.lastPlan,clock=null,frame=null,wakeLock=null,search='',filter='Todos',onlyFavorites=false,summary=store.state.unsavedSummary||null,rating=0,modalExercise=null,editing=null,amrapIndex=0,lastCheckpoint=0,installPrompt=null;
 let config={minutes:30,level:1,modality:'Full Body',warmup:true,cooldown:3,lowImpact:false,preferFavorites:true,included:[]};
 config={...config,...store.state.generatorConfig};
@@ -38,11 +41,11 @@ function paintStorageStatus(){
  banner.innerHTML=`<strong>Dados por guardar</strong><p>${escape(store.warning)}</p>${btn('export',`${icon('download')} Guardar ficheiro JSON`,'secondary')}${!store.status.readFailed?btn('retryStorage','Tentar guardar novamente','secondary'):''}`;
  if(lastStorageWarning!==store.warning){toast(store.warning);lastStorageWarning=store.warning}
 }
-async function save(fn){const ok=await store.update(fn);paintStorageStatus();return ok}
+async function save(fn){const ok=await store.update(fn);paintStorageStatus();cloud?.changed();return ok}
 const countStats=()=>{const h=store.state.history.filter(s=>s.status==='completed');return {sessions:h.length,minutes:Math.round(h.reduce((s,h)=>s+h.actualSeconds,0)/60),week:h.filter(s=>Date.now()-new Date(s.date).getTime()<7*864e5).length}};
 function header(){return `<header><div class="logo">${icon('bolt')}<b class="brand-name">BODY<span>WOD</span><small class="brand-author">Nuno Leal</small></b></div><div class="header-actions"><button class="icon-button" data-action="navigate" data-page="history" aria-label="Histórico de treinos" title="Histórico de treinos">${icon('history')}</button><button class="icon-button" data-action="navigate" data-page="launcher" aria-label="Página inicial" title="Escolher Crossfit ou FitTempo">${icon('home')}</button><button class="icon-button" data-action="settings" aria-label="Definições">${icon('settings')}</button></div></header>`}
 function nav(){return `<nav class="navigation" aria-label="Navegação principal">${[['home','home','Início'],['generate','bolt','Gerar treino'],['library','library','Biblioteca'],['saved','heart','Meus treinos'],['history','history','Histórico']].map(([id,i,label])=>`<button data-action="navigate" data-page="${id}" ${id==='counter'?'aria-label="Contador de repetições"':''} class="${page===id?'active':''}" ${page===id?'aria-current="page"':''}>${icon(i)}<span>${label}</span></button>`).join('')}</nav>`}
-function launcher(){return `<div class="launcher-brand"><span class="logo">${icon('bolt')}<b class="brand-name">BODY<span>WOD</span><small class="brand-author">Nuno Leal</small></b></span><div class="launcher-data-tools" role="group" aria-label="Dados do Crossfit e do FitTempo"><button class="icon-button" data-action="navigate" data-page="history" aria-label="Histórico de treinos" title="Histórico de treinos">${icon('history')}</button><button class="icon-button" data-action="export" aria-label="Exportar dados" title="Guardar dados de Crossfit e FitTempo em JSON">${icon('download')}</button><button class="icon-button" data-action="importBackup" aria-label="Importar dados" title="Importar dados do Crossfit e do FitTempo">${icon('upload')}</button></div></div><div class="launcher-intro"><div class="eyebrow">O TEU TREINO COMEÇA AQUI</div><h1>Como queres<br>treinar hoje?</h1><p class="sub">Escolhe a tua experiência.</p></div><div class="launcher-choices"><button class="launcher-choice crossfit-choice" data-action="navigate" data-page="home" aria-label="Crossfit"><span class="launcher-icon">${icon('bolt')}</span><span class="launcher-copy"><strong>Crossfit</strong><span>Treinos funcionais à tua medida</span><small>Planos · exercícios · evolução</small></span><span class="launcher-arrow">${icon('arrow')}</span></button><button class="launcher-choice fittempo-choice" data-action="navigate" data-page="counter" aria-label="FitTempo"><span class="launcher-icon">${icon('clock')}</span><span class="launcher-copy"><strong>FitTempo</strong><span>O teu ritmo, repetição a repetição</span><small>Contador · cadência · séries por toque</small></span><span class="launcher-arrow">${icon('arrow')}</span></button></div>`}
+function launcher(){return `<div class="launcher-brand"><span class="logo">${icon('bolt')}<b class="brand-name">BODY<span>WOD</span><small class="brand-author">Nuno Leal</small></b></span><div class="launcher-data-tools" role="group" aria-label="Dados do Crossfit e do FitTempo"><button class="icon-button" data-action="navigate" data-page="history" aria-label="Histórico de treinos" title="Histórico de treinos">${icon('history')}</button><button class="icon-button" data-action="export" aria-label="Exportar dados" title="Guardar dados de Crossfit e FitTempo em JSON">${icon('download')}</button><button class="icon-button" data-action="importBackup" aria-label="Importar dados" title="Importar dados do Crossfit e do FitTempo">${icon('upload')}</button></div></div><div class="launcher-intro"><div class="eyebrow">O TEU TREINO COMEÇA AQUI</div><h1>Como queres<br>treinar hoje?</h1><p class="sub">Escolhe a tua experiência.</p></div><div class="launcher-choices"><button class="launcher-choice crossfit-choice" data-action="navigate" data-page="home" aria-label="Crossfit"><span class="launcher-icon">${icon('bolt')}</span><span class="launcher-copy"><strong>Crossfit</strong><span>Treinos funcionais à tua medida</span><small>Planos · exercícios · evolução</small></span><span class="launcher-arrow">${icon('arrow')}</span></button><button class="launcher-choice fittempo-choice" data-action="navigate" data-page="counter" aria-label="FitTempo"><span class="launcher-icon">${icon('clock')}</span><span class="launcher-copy"><strong>FitTempo</strong><span>O teu ritmo, repetição a repetição</span><small>Contador · cadência · séries por toque</small></span><span class="launcher-arrow">${icon('arrow')}</span></button></div>${btn('cloudSettings','Sincronizar dispositivos · Supabase','secondary full','style="margin-top:20px"')}`}
 function home(){const s=countStats(),last=store.state.history[0];return `${header()}<div class="eyebrow">O TEU ESPAÇO DE TREINO</div><h1>O próximo passo<br>é teu<span style="color:var(--mint)">.</span></h1><p class="sub">Só precisas de ti. Nós tratamos do plano.</p>
 <section class="hero card"><span class="pill"><i class="dot"></i> ZERO EQUIPAMENTO</span><span class="hero-mark" aria-hidden="true">W</span><h2>Corpo livre.<br>Mente forte.</h2><p>Um treino à tua medida.<br>Do aquecimento ao último segundo.</p>${btn('navigate',`Criar o meu treino ${icon('arrow')}`,'primary full','data-page="generate"')}</section>
 <div class="stats"><div class="stat"><strong>${s.sessions}</strong><span>treinos concluídos</span></div><div class="stat"><strong>${s.minutes}<span style="display:inline;font-size:11px"> min</span></strong><span>em movimento</span></div><div class="stat"><strong>${s.week}<span style="display:inline;font-size:11px"> / semana</span></strong><span>nos últimos 7 dias</span></div></div>
@@ -176,7 +179,11 @@ app.addEventListener('click',handleClick);content.addEventListener('click',handl
 async function handleClick(event){const el=event.target.closest('[data-action]');if(!el)return;const a=el.dataset.action,id=el.dataset.id;try{
  if(a==='counterMode'){sequenceUI.suspend();counterMode=el.dataset.value;render()}
  else if(a==='navigate'){sequenceUI.suspend();captureConfig();if(page==='counter')pauseCounterPanel(document.getElementById('counter-panel'));if(el.dataset.page==='counter'){audio.stop();if(clock?.running){clock.pause();releaseWake();checkpoint()}}page=el.dataset.page;if(page==='library'){onlyFavorites=false;filter='Todos'}render()}
- else if(a==='settings'||a==='sessionAudio'){sequenceUI.suspend();if(page==='counter')pauseCounterPanel(document.getElementById('counter-panel'));if(a==='sessionAudio'&&clock.running){clock.pause();audio.stop();releaseWake();checkpoint()}settings()}
+ else if(a==='settings'||a==='sessionAudio'){sequenceUI.suspend();if(page==='counter')pauseCounterPanel(document.getElementById('counter-panel'));if(a==='sessionAudio'&&clock.running){clock.pause();audio.stop();releaseWake();checkpoint()}settings();content.insertAdjacentHTML('beforeend',cloudSettingsButton())}
+ else if(a==='cloudSettings'){sequenceUI.suspend();pauseCounterPanel(document.getElementById('counter-panel'));if(clock?.running){clock.pause();audio.stop();releaseWake();checkpoint();paintClock(clock.getSnapshot())}showCloudSettings()}
+ else if(a==='cloudSync'){await cloud.sync();paintCloudStatus()}
+ else if(a==='cloudLogout'){await cloud.logout();showCloudSettings()}
+ else if(a==='cloudSQL'){downloadCloudSchema()}
  else if(a==='retryStorage'){const ok=await store.retry();paintStorageStatus();if(ok)toast('Dados guardados neste dispositivo.')}
  else if(a==='closeModal'){modal.close();editing=null;modalExercise=null}
  else if(a==='duration'){captureConfig();config.minutes=Number(el.dataset.value);render({scroll:false})}
@@ -225,7 +232,16 @@ async function handleClick(event){const el=event.target.closest('[data-action]')
  }catch(err){toast(err.message||'Não foi possível concluir esta ação.');console.error(err)}}
 app.addEventListener('submit',submit);content.addEventListener('submit',submit);
 async function submit(event){event.preventDefault();const form=event.target,f=new FormData(form);try{
- if(form.id==='workout-feedback-form'){
+ if(form.id==='cloud-project-form'){
+  await cloud.configure(f.get('url'),f.get('key'));showCloudSettings();
+ }
+ else if(form.id==='cloud-account-form'){
+  const mode=event.submitter?.value||'password';
+  if(mode==='code'){await cloud.sendCode(f.get('email'));paintCloudStatus()}
+  else if(mode==='verify'){await cloud.verifyCode(f.get('email'),f.get('code'));showCloudSettings()}
+  else{await cloud.login(f.get('email'),f.get('password'));showCloudSettings()}
+ }
+ else if(form.id==='workout-feedback-form'){
   const source=form.dataset.source,index=Number(form.dataset.index),feedback=readWorkoutFeedback(f);
   const saved=await save(state=>{
    const record=recordArray(state,source)[index];
@@ -256,10 +272,63 @@ window.addEventListener('pagehide',()=>{if(clock&&page==='active')checkpoint()})
 document.addEventListener('visibilitychange',()=>{if(page!=='active')return;if(document.hidden){audio.stop();checkpoint()}else{if(clock.running){audio.unlock().catch(()=>{});requestWake()}clock.lastIndex=-1;clock.lastSecond=-1;paintedStep=''}});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
-window.addEventListener('online',()=>toast('Ligação restabelecida. Os teus dados continuam no dispositivo.'));
+window.addEventListener('online',()=>{toast('Ligação restabelecida.');void cloud?.sync()});
 const celebrateWorkout=createWorkoutCelebration();
 const sequenceUI=createSequenceUI({store,save,toast,showExercise:showDetails,showRecord:index=>showWorkoutRecord('sequences',index),onComplete:record=>celebrateWorkout(`${record.plan.name} · ${formatTime(record.duration)}`)});
 render();
+cloud=createCloudSync({store,device:await openCloudDevice(),onChange:paintCloudStatus,onApplied:()=>{
+ paintStorageStatus();
+ const frame=document.getElementById('counter-frame');
+ frame?.contentWindow?.postMessage({type:'bodywod-counter-data',action:'history',data:{history:store.state.fittempo?.history||[]}},'*');
+ if(!modal.open&&['launcher','home','saved','history','library'].includes(page))render({scroll:false});
+}});
+await cloud.initialize();
+let cloudPoll=setInterval(()=>{if(!document.hidden)void cloud.sync()},30000);
+window.addEventListener('pageshow',()=>{clearInterval(cloudPoll);cloudPoll=setInterval(()=>{if(!document.hidden)void cloud.sync()},30000);void cloud.sync()});
+window.addEventListener('focus',()=>{void cloud.sync()});
+window.addEventListener('pagehide',()=>{cloud.stop();clearInterval(cloudPoll)});
+
+function cloudSettingsButton(){
+ return `<div class="details-label">Entre dispositivos</div>${btn('cloudSettings','Sincronização · Supabase','secondary full')}`;
+}
+function paintCloudStatus(){
+ if(!cloud)return;
+ const status=cloud.status;
+ const message=content.querySelector('#cloud-status');
+ if(message)message.textContent=status.message;
+ const last=content.querySelector('#cloud-last-sync');
+ if(last)last.textContent=status.lastSync?'Última sincronização: '+new Date(status.lastSync).toLocaleString('pt-PT'):'';
+ content.querySelectorAll('[data-action="cloudSync"],[data-action="cloudLogout"]').forEach(button=>button.disabled=status.busy);
+}
+function showCloudSettings(){
+ if(!cloud){toast('A ligação está a iniciar. Tenta novamente.');return}
+ const status=cloud.status,connection=cloud.connection;
+ openModal(`${modalHead('Sincronizar dispositivos')}
+ <p class="small muted">Projeto Supabase · Rotas NL</p>
+ <p id="cloud-status" class="notice" role="status"></p><p id="cloud-last-sync" class="small muted"></p>
+ <p class="small">Sincroniza planos guardados, histórico, notas, calorias, favoritos e ritmos do Crossfit e FitTempo.</p>
+ <details style="margin:20px 0" ${connection?'':'open'}><summary>Ligação ao projeto</summary>
+ <form id="cloud-project-form"><div class="field"><label for="cloud-url">Project URL</label><input id="cloud-url" name="url" type="url" value="${escape(connection?.url||'')}" placeholder="https://xxxxxxxx.supabase.co" required></div>
+ <div class="field"><label for="cloud-key">Chave pública publishable ou anon</label><input id="cloud-key" name="key" type="text" value="${escape(connection?.key||'')}" autocomplete="off" spellcheck="false" required></div><button class="secondary full">Guardar ligação</button></form>
+ <p class="small muted">Usa o botão Connect no painel Supabase do Rotas NL para obter estes valores.</p></details>
+ ${status.connected?`<p>Conta ligada · ${escape(status.email)}</p><div class="footer-actions">${btn('cloudSync','Sincronizar agora','primary')}${btn('cloudLogout','Terminar sessão','secondary')}</div>`:`
+ <p class="small muted">Entra com a mesma conta em todos os dispositivos. Ao entrar, os treinos locais são reunidos com os desta conta.</p>
+ <form id="cloud-account-form"><div class="field"><label for="cloud-email">Email da conta Rotas NL</label><input id="cloud-email" name="email" type="email" autocomplete="username" required></div>
+ <div class="field"><label for="cloud-password">Palavra-passe</label><input id="cloud-password" name="password" type="password" autocomplete="current-password"></div>
+ <button class="primary full" ${connection?'':'disabled'}>Entrar e sincronizar</button>
+ <details style="margin-top:16px"><summary>Entrar com código por email</summary>
+ <button type="submit" name="mode" value="code" class="secondary full" ${connection?'':'disabled'}>Enviar código</button>
+ <div class="field"><label for="cloud-code">Código recebido por email</label><input id="cloud-code" name="code" inputmode="numeric" autocomplete="one-time-code"></div>
+ <button type="submit" name="mode" value="verify" class="secondary full" ${connection?'':'disabled'}>Confirmar código e sincronizar</button></details></form>`}
+ <details style="margin-top:20px"><summary>Preparar o Supabase</summary><p class="small muted">Executa o ficheiro de configuração BodyWOD uma vez no SQL Editor do projeto Rotas NL. Depois entra na conta.</p>${btn('cloudSQL','Descarregar configuração SQL','secondary full')}</details>`);
+ paintCloudStatus();
+}
+function downloadCloudSchema(){
+ const url=URL.createObjectURL(new Blob([CLOUD_SCHEMA_SQL],{type:'text/plain'}));
+ const link=document.createElement('a');
+ link.href=url;link.download='bodywod-supabase.sql';document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
 
 function legacyCounterData(){
  try{return validateFitTempo({history:JSON.parse(localStorage.getItem('fittempo_history')||'[]')})}

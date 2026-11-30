@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import {buildCounter} from './counter-assets.mjs';
 buildCounter();
-const files=['version','counter-document','counter','exercises','workout-log','storage','archive','backup','timer','training','pace','generator','audio','anatomy','movement','sequences','celebration','sequence-drag','sequence-ui','app'];
+fs.writeFileSync('src/cloud-schema.js','// Generated from supabase/bodywod.sql.\nexport const CLOUD_SCHEMA_SQL='+JSON.stringify(fs.readFileSync('supabase/bodywod.sql','utf8'))+';\n');
+const files=['version','counter-document','counter','exercises','workout-log','storage','archive','backup','timer','training','pace','generator','audio','anatomy','movement','sequences','celebration','sequence-drag','sequence-ui','cloud-schema','cloud-merge','cloud-device','cloud-sync','app'];
 let js=files.map(name=>fs.readFileSync(`src/${name}.js`,'utf8').replace(/^import .+;\s*$/gm,'').replace(/^export /gm,'')).join('\n');
 js=js.replaceAll('</script','<\\/script');
 const css=fs.readFileSync('styles.css','utf8')+'\n'+fs.readFileSync('src/celebration.css','utf8');
