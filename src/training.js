@@ -24,7 +24,7 @@ export const advancedWodSequence=[
 // Seconds for one complete movement; level changes density without rushing the motion.
 export function executionCadence(exercise,level=1){
  if(exercise.execution!=='reps')return null;
- const n=exercise.name;if(n==='Flexões clássicas')return 2;let seconds=2.5;
+ const n=exercise.name;if(n==='Flexões clássicas')return 2;if(exercise.id==='ex-6-18')return 2;let seconds=2.5;
  if(/^Burpees|Inchworm|^Flexão com meio burpee/i.test(n))seconds=5;
  else if(/pausa|excêntric|lent[ao]|descida lenta/i.test(n))seconds=5;
  else if(/Prancha com subida|Flexões hindu/i.test(n))seconds=4;

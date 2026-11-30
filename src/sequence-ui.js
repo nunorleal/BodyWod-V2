@@ -109,15 +109,15 @@ export function createSequenceUI({store,save,toast,showExercise,showRecord=()=>{
  if(a==='details'){showExercise(id)}
  else if(a==='record'){showRecord(data().history.findIndex(record=>record.id===id))}
  else if(a==='applyDefaults'){const defaults=readDefaults();update(d=>d.draft=applySequenceDefaults(d.draft,defaults));render();toast('Valores gerais aplicados. Podes ajustar cada exercício.')}
- else if(a==='add'){update(d=>{if(d.draft.items.length>=100)throw Error('Máximo de 100 exercícios.');d.draft.defaults=readDefaults();d.draft.items.push(sequenceItem(id,d.draft.defaults));d.draft=orderSequencePhases(d.draft)});render()}
+ else if(a==='add'){update(d=>{if(d.draft.items.length>=100)throw Error('Máximo de 100 exercícios.');d.draft.defaults=readDefaults();d.draft.items.push(sequenceItem(id,d.draft.defaults));d.draft=orderSequencePhases(d.draft,d.cadences)});render()}
  else if(a==='restAfter'){update(d=>{if(d.draft.items.length>=100)throw Error('Máximo de 100 exercícios.');const index=d.draft.items.findIndex(item=>item.id===itemId),rest=sequenceItem(sequenceRestExercise.id);rest.phase=sequencePhase(d.draft.items[index]);d.draft.items.splice(index+1,0,rest);expandedItems.clear();expandedItems.add(rest.id)});root.querySelectorAll('details.sequence-item[open]').forEach(row=>row.open=false);render()}
  else if(['up','down','remove'].includes(a)){update(d=>{const i=d.draft.items.findIndex(item=>item.id===itemId);if(a==='remove')d.draft.items.splice(i,1);else{const to=i+(a==='up'?-1:1);if(to>=0&&to<d.draft.items.length&&sequencePhase(d.draft.items[to])===sequencePhase(d.draft.items[i]))[d.draft.items[i],d.draft.items[to]]=[d.draft.items[to],d.draft.items[i]]}});render()}
  else if(a==='save'){validateSequence(data().draft);update(d=>{const index=d.plans.findIndex(p=>p.id===d.draft.id);if(index<0)d.plans.push(structuredClone(d.draft));else d.plans[index]=structuredClone(d.draft)});render();toast('Sequência guardada.')}
- else if(a==='load'){update(d=>d.draft=orderSequencePhases(d.plans.find(p=>p.id===id)));render()}
+ else if(a==='load'){update(d=>d.draft=orderSequencePhases(d.plans.find(p=>p.id===id),d.cadences));render()}
  else if(a==='duplicate'||a==='duplicateHistory'){
   const source=a==='duplicate'?data().plans.find(plan=>plan.id===id):data().history.find(record=>record.id===id)?.plan;
   if(!source)throw Error('Sequência não encontrada.');
-  const copy=orderSequencePhases(duplicateSequence(source));
+  const copy=orderSequencePhases(duplicateSequence(source),data().cadences);
   const saved=update(d=>{
    d.plans.push(copy);
    d.draft=structuredClone(copy);
@@ -190,7 +190,7 @@ export function createSequenceUI({store,save,toast,showExercise,showRecord=()=>{
  }
  }catch(error){toast(error.message);render()}}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});window.addEventListener('pagehide',pause);
- return {mount(element){reordering?.destroy();root=element;reordering=installSequenceReordering(root,(itemId,targetId,after)=>{try{update(d=>d.draft=moveSequenceItem(d.draft,itemId,targetId,after));render();toast('Ordem dos exercícios guardada.')}catch(error){toast(error.message)}});if(!store.state.fittempoSequences)update(()=>{});const ordered=orderSequencePhases(data().draft);if(ordered.items.some((item,i)=>item.id!==data().draft.items[i].id))update(d=>d.draft=ordered);root.addEventListener('toggle',event=>{
+ return {mount(element){reordering?.destroy();root=element;reordering=installSequenceReordering(root,(itemId,targetId,after)=>{try{update(d=>d.draft=moveSequenceItem(d.draft,itemId,targetId,after));render();toast('Ordem dos exercícios guardada.')}catch(error){toast(error.message)}});if(!store.state.fittempoSequences)update(()=>{});const ordered=orderSequencePhases(data().draft,data().cadences);if(JSON.stringify(ordered.items)!==JSON.stringify(data().draft.items))update(d=>d.draft=ordered);root.addEventListener('toggle',event=>{
  const opened=event.target;
  if(!opened.matches('details.sequence-item')||!opened.open)return;
  expandedItems.clear();expandedItems.add(opened.dataset.item);

@@ -24,7 +24,7 @@ export function duplicateSequence(plan){
 }
 export const emptySequences=()=>({draft:newSequence(),plans:[],cadences:{},verifiedCadences:{},history:[],session:null});
 export function sequenceCadence(exerciseId,cadences={}){if(exerciseId===sequenceRestExercise.id)return 1;return cadences[exerciseId]??executionCadence(byId[exerciseId],3)??2}
-export function sequenceItem(exerciseId,defaults){if(exerciseId===sequenceRestExercise.id)return {id:sequenceId(),exerciseId,mode:'time',reps:1,seconds:60,sets:1,rest:0,phase:'training'};const e=byId[exerciseId];if(!e)throw Error('Exercício não encontrado.');return {id:sequenceId(),exerciseId,mode:e.execution==='reps'?'reps':'time',reps:e.recommendedReps||10,seconds:e.recommendedSeconds||30,sets:defaults?.sets??1,rest:15,...(defaults?{reps:defaults.reps}:{})}}
+export function sequenceItem(exerciseId,defaults){if(exerciseId===sequenceRestExercise.id)return {id:sequenceId(),exerciseId,mode:'time',reps:1,seconds:60,sets:1,rest:0,phase:'training'};const e=byId[exerciseId];if(!e)throw Error('Exercício não encontrado.');return {id:sequenceId(),exerciseId,...(exerciseId==='ex-6-18'?{countingVersion:1}:{}),mode:e.execution==='reps'?'reps':'time',reps:e.recommendedReps||10,seconds:e.recommendedSeconds||30,sets:defaults?.sets??1,rest:15,...(defaults?{reps:defaults.reps}:{})}}
 export function sequenceDefaults(plan){return {...{sets:3,reps:10},...plan.defaults}}
 export function applySequenceDefaults(plan,defaults){
  if(!Number.isInteger(defaults.sets)||defaults.sets<1||defaults.sets>100||!Number.isInteger(defaults.reps)||defaults.reps<1||defaults.reps>1000)throw Error('Escolhe 1 a 100 séries e 1 a 1000 repetições.');
@@ -81,7 +81,19 @@ export function sequenceTimeline(plan,cadences={}){
 }
 export const sequencePhases=[{key:'warmup',label:'Aquecimento'},{key:'training',label:'Treino específico'},{key:'cooldown',label:'Arrefecimento / retorno à calma'}];
 export function sequencePhase(item){if(isSequenceRest(item))return item.phase||'training';const category=byId[item.exerciseId]?.category;return category==='Aquecimento'?'warmup':category==='Retorno à calma'?'cooldown':'training'}
-export function orderSequencePhases(plan){const next=structuredClone(plan),rank={warmup:0,training:1,cooldown:2};next.items.sort((a,b)=>rank[sequencePhase(a)]-rank[sequencePhase(b)]);return next}
+export function orderSequencePhases(plan,cadences={}){
+ const next=structuredClone(plan),rank={warmup:0,training:1,cooldown:2};
+ for(const item of next.items){
+  if(item.exerciseId!=='ex-6-18'||item.countingVersion===1)continue;
+  if(item.mode==='time'){
+   item.reps=Math.max(1,Math.min(1000,Math.round(item.seconds/sequenceCadence(item.exerciseId,cadences))));
+   item.mode='reps';
+  }
+  item.countingVersion=1;
+ }
+ next.items.sort((a,b)=>rank[sequencePhase(a)]-rank[sequencePhase(b)]);
+ return next;
+}
 export function moveSequenceItem(plan,itemId,targetId,after=false){
  const next=structuredClone(plan),from=next.items.findIndex(item=>item.id===itemId),target=next.items.find(item=>item.id===targetId);
  if(from<0||!target)throw Error('Exercício não encontrado.');
@@ -90,7 +102,7 @@ export function moveSequenceItem(plan,itemId,targetId,after=false){
  const [item]=next.items.splice(from,1),to=next.items.findIndex(item=>item.id===targetId)+(after?1:0);next.items.splice(to,0,item);return next;
 }
 export function sequenceSections(plan,cadences={}){
- const ordered=orderSequencePhases(plan),sections=sequencePhases.map(phase=>({...phase,items:[],duration:0}));
+ const ordered=orderSequencePhases(plan,cadences),sections=sequencePhases.map(phase=>({...phase,items:[],duration:0}));
  validateSequence(ordered,{allowEmpty:true});if(!ordered.items.length)return sections;
  const steps=sequenceTimeline(ordered,cadences),durations=new Map();for(const step of steps)durations.set(step.itemId,(durations.get(step.itemId)||0)+step.duration);
  ordered.items.forEach((item,index)=>{const section=sections.find(s=>s.key===sequencePhase(item)),duration=Math.round(durations.get(item.id)*100)/100;section.items.push({item,index,duration});section.duration=Math.round((section.duration+duration)*100)/100});

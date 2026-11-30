@@ -6032,13 +6032,14 @@ export const exercises = [
     ],
     "pattern": "global",
     "difficulty": 2,
-    "execution": "time",
+    "execution": "reps",
     "recommendedSeconds": 40,
-    "recommendedReps": null,
+    "recommendedReps": 20,
     "recommendedSets": 3,
     "recommendedRest": 30,
     "instructions": [
-      "Alterna os joelhos na direção do cotovelo oposto.",
+      "Em prancha alta, aproxima um joelho do cotovelo oposto e volta a estender a perna.",
+      "Alterna os lados. Cada aproximação de um joelho conta uma repetição.",
       "Mantém a respiração regular e usa uma amplitude que controles."
     ],
     "mistakes": [

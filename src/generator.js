@@ -151,6 +151,15 @@ export function updateWarmupReferences(plan,{from=0,excluded=[]}={}){
 export function updateRepetitionTargets(plan,{from=0}={}){
  if(!plan)return plan;
  const copy=structuredClone(plan);
+ for(const block of copy.blocks)for(const item of block.items){
+  if(item.exercise.id!=='ex-6-18'||item.exercise.execution==='reps')continue;
+  const pending=copy.timeline.filter(step=>step.itemId===item.id&&step.start>=from);
+  if(block.format!=='amrap'&&!pending.length)continue;
+  item.exercise={...item.exercise,execution:'reps',recommendedReps:20,instructions:structuredClone(byId['ex-6-18'].instructions)};
+  for(const step of pending)if(step.exercise)step.exercise=structuredClone(item.exercise);
+  if(!item.reps){delete item.repsPinned;delete item.cadenceCustom;item.repsMode='auto'}
+  if(block.format==='amrap'&&!item.reps)item.reps=20;
+ }
  for(const b of copy.blocks)if(b.type==='main'&&b.format!=='amrap')for(const item of b.items){
   if(item.exercise.execution!=='reps'||item.cadenceCustom||item.repsPinned)continue;
   const pending=copy.timeline.filter(s=>s.itemId===item.id&&s.kind==='work'&&s.start>=from);
