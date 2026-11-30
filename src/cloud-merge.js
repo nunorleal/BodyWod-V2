@@ -1,6 +1,6 @@
 import {emptyState} from './storage.js';
 import {parseBackup} from './backup.js';
-import {emptySequences} from './sequences.js';
+import {emptySequences,orderedSequencePlans} from './sequences.js';
 
 const cloudFields=['saved','history','favorites','excluded','exerciseCadences','sequencePlans','sequenceHistory','sequenceCadences','verifiedCadences','counterHistory'];
 const cloudObject=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
@@ -48,7 +48,7 @@ export function applyCloudSnapshot(state,snapshot){
  const hasSequences=next.fittempoSequences||['sequencePlans','sequenceHistory','sequenceCadences','verifiedCadences'].some(key=>Object.keys(snapshot[key]).length);
  if(hasSequences){
   next.fittempoSequences??=emptySequences();
-  Object.assign(next.fittempoSequences,{plans:Object.values(snapshot.sequencePlans),history:Object.values(snapshot.sequenceHistory),cadences:structuredClone(snapshot.sequenceCadences),verifiedCadences:structuredClone(snapshot.verifiedCadences)});
+  Object.assign(next.fittempoSequences,{plans:orderedSequencePlans(Object.values(snapshot.sequencePlans)),history:Object.values(snapshot.sequenceHistory),cadences:structuredClone(snapshot.sequenceCadences),verifiedCadences:structuredClone(snapshot.verifiedCadences)});
  }
  if(next.fittempo||Object.keys(snapshot.counterHistory).length){next.fittempo??={};next.fittempo.history=Object.values(snapshot.counterHistory)}
  return parseBackup(next);

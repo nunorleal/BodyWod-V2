@@ -1,7 +1,6 @@
 // Pointer events work for mouse, pen and touch without relying on native HTML dragging.
-export function installSequenceReordering(root,onMove){
+export function installSequenceReordering(root,onMove,{handles='[data-sequence-drag]',rows='details.sequence-item',group='.sequence-phase',key:rowKey='item'}={}){
  let drag=null,scrollFrame=null;
- const handles='[data-sequence-drag]',rows='details.sequence-item';
  function clearTarget(){drag?.target?.classList.remove('sequence-drop-before','sequence-drop-after')}
  function locate(){
   if(!drag?.started)return;clearTarget();
@@ -22,11 +21,11 @@ export function installSequenceReordering(root,onMove){
   if(!drag)return;const state=drag;clearTarget();drag=null;cancelAnimationFrame(scrollFrame);scrollFrame=null;
   state.row.classList.remove('sequence-dragging');state.row.open=state.wasOpen;state.ghost?.remove();document.body.classList.remove('sequence-is-dragging');
   try{if(state.handle.hasPointerCapture(state.pointer))state.handle.releasePointerCapture(state.pointer)}catch{}
-  if(commit&&state.started&&state.target)onMove(state.row.dataset.item,state.target.dataset.item,state.after);
+  if(commit&&state.started&&state.target)onMove(state.row.dataset[rowKey],state.target.dataset[rowKey],state.after);
  }
  function down(event){
   const handle=event.target.closest(handles);if(!handle||event.button!==0||event.isPrimary===false)return;
-  const row=handle.closest(rows),phase=row?.closest('.sequence-phase');if(!row||!phase)return;
+  const row=handle.closest(rows),phase=row?.closest(group);if(!row||!phase)return;
   event.preventDefault();finish();const rect=row.getBoundingClientRect();
   drag={pointer:event.pointerId,handle,row,phase,wasOpen:row.open,start:event.clientY,y:event.clientY,offset:event.clientY-rect.top,started:false,target:null,after:false};
   handle.setPointerCapture?.(event.pointerId);
@@ -50,8 +49,8 @@ export function installSequenceReordering(root,onMove){
   const handle=event.target.closest(handles);if(!handle)return;
   if(event.key==='Escape'){event.preventDefault();cancel();return}
   if(!['ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();
-  const row=handle.closest(rows),list=[...row.closest('.sequence-phase').querySelectorAll(rows)],index=list.indexOf(row),target=list[index+(event.key==='ArrowUp'?-1:1)];
-  if(!target)return;const id=row.dataset.item;onMove(id,target.dataset.item,event.key==='ArrowDown');root.querySelector(`[data-item="${id}"] ${handles}`)?.focus({preventScroll:true});
+  const row=handle.closest(rows),list=[...row.closest(group).querySelectorAll(rows)],index=list.indexOf(row),target=list[index+(event.key==='ArrowUp'?-1:1)];
+  if(!target)return;const id=row.dataset[rowKey];onMove(id,target.dataset[rowKey],event.key==='ArrowDown');[...root.querySelectorAll(rows)].find(row=>row.dataset[rowKey]===id)?.querySelector(handles)?.focus({preventScroll:true});
  }
  const listeners=[['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',cancel],['lostpointercapture',cancel],['keydown',key],['click',click,true]];
  for(const [name,fn,capture=false]of listeners)root.addEventListener(name,fn,{capture,passive:false});

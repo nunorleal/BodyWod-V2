@@ -8,7 +8,7 @@ test('editing saved lunges updates the reopened plan and starts its new counts b
  const old=Object.fromEntries(names.map(name=>[name,Object.getOwnPropertyDescriptor(globalThis,name)]));
  const spoken=[],listeners={},fields=new Map();let resolveAudio,activationFinished=false,inTap=true;
  const set=(name,value)=>Object.defineProperty(globalThis,name,{configurable:true,writable:true,value});
- const root={isConnected:true,innerHTML:'',scrollIntoView(){},querySelectorAll:()=>[],addEventListener:(name,fn)=>{listeners[name]=fn},querySelector(selector){if(!fields.has(selector))fields.set(selector,{textContent:'',innerHTML:'',value:0,querySelectorAll:()=>[]});return fields.get(selector)}};
+ const root={isConnected:true,innerHTML:'',scrollIntoView(){},querySelectorAll:()=>[],addEventListener:(name,fn)=>{listeners[name]=fn},querySelector(selector){if(!fields.has(selector))fields.set(selector,{textContent:'',innerHTML:'',value:0,querySelectorAll:()=>[],focus(){},select(){},scrollIntoView(){}});return fields.get(selector)}};
  try{
  set('document',{hidden:false,addEventListener(){}});set('window',{addEventListener(){}});set('navigator',{});
  set('requestAnimationFrame',()=>1);set('cancelAnimationFrame',()=>{});
@@ -39,7 +39,7 @@ test('rest announces the next movement while time runs and zero starts work with
  const old=Object.fromEntries(names.map(name=>[name,Object.getOwnPropertyDescriptor(globalThis,name)]));
  const spoken=[],listeners={},fields=new Map();let now=0,nextFrame;
  const set=(name,value)=>Object.defineProperty(globalThis,name,{configurable:true,writable:true,value});
- const root={isConnected:true,innerHTML:'',scrollIntoView(){},querySelectorAll:()=>[],addEventListener:(name,fn)=>{listeners[name]=fn},querySelector(selector){if(!fields.has(selector))fields.set(selector,{textContent:'',innerHTML:'',value:0,querySelectorAll:()=>[]});return fields.get(selector)}};
+ const root={isConnected:true,innerHTML:'',scrollIntoView(){},querySelectorAll:()=>[],addEventListener:(name,fn)=>{listeners[name]=fn},querySelector(selector){if(!fields.has(selector))fields.set(selector,{textContent:'',innerHTML:'',value:0,querySelectorAll:()=>[],focus(){},select(){},scrollIntoView(){}});return fields.get(selector)}};
  let ui;
  try{
  set('document',{hidden:false,addEventListener(){}});set('window',{addEventListener(){}});set('navigator',{});set('performance',{now:()=>now});

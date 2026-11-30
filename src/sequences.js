@@ -18,9 +18,32 @@ export const newSequence=(defaults={sets:3,reps:10})=>({id:sequenceId(),name:'A 
 export function duplicateSequence(plan){
  const copy=structuredClone(plan),suffix=' (cópia)';
  copy.id=sequenceId();
+ delete copy.position;
  copy.name=copy.name.slice(0,80-suffix.length).replace(/[\uD800-\uDBFF]$/,'').trimEnd()+suffix;
  for(const item of copy.items)item.id=sequenceId();
  return copy;
+}
+export function orderedSequencePlans(plans){
+ return plans.map((plan,index)=>({plan,position:plan.position??index}))
+  .sort((a,b)=>a.position-b.position||a.plan.id.localeCompare(b.plan.id))
+  .map(entry=>entry.plan);
+}
+export function moveSavedSequence(plans,id,targetId,after=false){
+ const next=structuredClone(orderedSequencePlans(plans)),from=next.findIndex(plan=>plan.id===id);
+ if(from<0||!next.some(plan=>plan.id===targetId))throw Error('Sequência não encontrada.');
+ if(id!==targetId){
+  const [plan]=next.splice(from,1),target=next.findIndex(plan=>plan.id===targetId);
+  next.splice(target+(after?1:0),0,plan);
+ }
+ return next.map((plan,position)=>({...plan,position}));
+}
+export function saveSequencePlan(data){
+ validateSequence(data.draft);
+ const plans=orderedSequencePlans(data.plans).map((plan,position)=>({...plan,position}));
+ const index=plans.findIndex(plan=>plan.id===data.draft.id);
+ data.draft.position=index<0?plans.length:index;
+ if(index<0)plans.push(structuredClone(data.draft));else plans[index]=structuredClone(data.draft);
+ data.plans=plans;
 }
 export const emptySequences=()=>({draft:newSequence(),plans:[],cadences:{},verifiedCadences:{},history:[],session:null});
 export function sequenceCadence(exerciseId,cadences={}){if(exerciseId===sequenceRestExercise.id)return 1;return cadences[exerciseId]??executionCadence(byId[exerciseId],3)??2}
@@ -53,6 +76,7 @@ const validSequenceId=id=>typeof id==='string'&&/^[a-zA-Z0-9_.:-]{1,100}$/.test(
 const integer=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
 export function validateSequence(plan,{allowEmpty=false}={}){
  if(!plan||!validSequenceId(plan.id)||typeof plan.name!=='string'||plan.name.length>80||!Array.isArray(plan.items)||plan.items.length>100||(!allowEmpty&&!plan.items.length))throw Error('Adiciona entre 1 e 100 exercícios à sequência.');
+ if(plan.position!==undefined&&(!Number.isSafeInteger(plan.position)||plan.position<0))throw Error('Posição da sequência inválida.');
  if(plan.defaults&&(!integer(plan.defaults.sets,1,100)||!integer(plan.defaults.reps,1,1000)))throw Error('Valores gerais de séries e repetições inválidos.');
  const ids=new Set();for(const item of plan.items){if(!item||!validSequenceId(item.id)||ids.has(item.id)||!sequenceById[item.exerciseId]||(isSequenceRest(item)&&(item.mode!=='time'||item.sets!==1||item.rest!==0||!['warmup','training','cooldown'].includes(item.phase||'training')))||!['reps','time'].includes(item.mode)||!integer(item.reps,1,1000)||!integer(item.sets,1,100)||!validSequenceSeconds(item.seconds,.01,3600)||!integer(item.rest,0,600))throw Error('Verifica repetições (1–1000), séries (1–100), segundos (0,01–3600, até duas casas decimais) e descansos (0–600 s).');ids.add(item.id)}
  return plan;
