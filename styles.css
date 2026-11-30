@@ -126,9 +126,9 @@
 @keyframes cloud-sync-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.cloud-indicator.is-syncing .cloud-activity{animation:none}}
 
-.saved-sequence-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.saved-sequence-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
 .saved-sequence-name{font-size:14px;overflow-wrap:anywhere;line-height:1.4}
-.saved-sequence-order,.saved-sequence-actions{display:flex;gap:5px}
+.saved-sequence-order,.saved-sequence-actions{display:flex;gap:5px}.saved-sequence-actions{flex-wrap:wrap;grid-column:2/-1}
 .saved-sequence-order .mini-button{width:30px;min-width:30px;height:34px}
-.saved-sequence-actions .secondary{min-height:38px;padding:8px 10px;font-size:12px}
+.saved-sequence-actions .secondary,.saved-sequence-actions .primary{min-height:38px;padding:8px 10px;font-size:12px}
 @media(max-width:480px){.saved-sequence-row{grid-template-columns:30px minmax(0,1fr) auto}.saved-sequence-actions{grid-column:2/-1}}
