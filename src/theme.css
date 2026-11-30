@@ -56,7 +56,8 @@ dialog,.crossfit-view dialog,.counter-view dialog{background:var(--panel)}
 .sequence-item.pace-verified input:not([type=checkbox]),.sequence-item.pace-verified select,.sequence-item.pace-verified .sequence-item-body{border-color:var(--success-line)}
 .sequence-verified input{accent-color:var(--success)}
 .sequence-total,.sequence-upcoming,.sequence-live-pace,.sequence-total-progress{background:var(--panel);border-color:var(--line)}
-.sequence-total-progress progress::-webkit-progress-value,.sequence-total-progress progress::-moz-progress-bar{background:var(--action)}
+.sequence-total-progress progress::-webkit-progress-value{background:var(--accent)}
+.sequence-total-progress progress::-moz-progress-bar{background:var(--accent)}
 .sequence-progress-marker{background:var(--panel);box-shadow:none}
 .cloud-indicator.is-pending{color:var(--accent)}
 .appearance-settings{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
