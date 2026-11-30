@@ -379,7 +379,7 @@ Validação: 146 testes passaram. Cobertos ordenação estável por fase, preser
 
 O BodyWOD usa o projeto Supabase Rotas NL e a tabela própria public.bodywod_sync. A migração em supabase/bodywod.sql foi preparada para execução no SQL Editor desse projeto. O acesso usa a conta Supabase do Rotas NL, com RLS por auth.uid() e gravação condicional pela revisão. A chave publishable é pública. Os tokens de sessão e o último estado partilhado ficam na base de dados local bodywod-cloud, separados dos backups JSON.
 
-Na página inicial, abrir Sincronizar dispositivos, entrar com a mesma conta em cada dispositivo e usar Sincronizar agora. Também se encontra nas definições de ambas as modalidades. O login por código exige que o modelo de email do projeto inclua {{ .Token }}. A aplicação aceita contas já existentes, com email e palavra-passe ou código.
+Tocar na nuvem junto ao nome Nuno Leal, entrar com a mesma conta em cada dispositivo e usar Sincronizar agora. O login por código exige que o modelo de email do projeto inclua {{ .Token }}. A aplicação aceita contas já existentes, com email e palavra-passe ou código.
 
 São sincronizados planos guardados, histórico Crossfit e FitTempo, notas, dificuldade, calorias, favoritos, exclusões e ritmos dos exercícios. Sessões em curso, rascunhos e definições de áudio pertencem a cada dispositivo. As alterações locais são enviadas após uma breve pausa. A app verifica novidades a cada 30 segundos enquanto está visível e ao recuperar a ligação ou o foco. A gravação local e a exportação/importação JSON continuam disponíveis.
 
